@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Executive Risk Overview Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#135bec",
+                        "background-light": "#f6f6f8",
+                        "background-dark": "#101622",
+                        "surface-dark": "#18202F", // Slightly lighter than bg-dark for cards
+                    },
+                    fontFamily: {
+                        "display": ["Manrope", "sans-serif"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "2xl": "1rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>
+        /* Custom scrollbar for webkit */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #101622;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2d3748;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4a5568;
+        }
+        
+        /* Glassmorphism utility */
+        .glass-card {
+            background: rgba(24, 32, 47, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-gray-800 dark:text-gray-100 min-h-screen flex overflow-hidden">
+<!-- Sidebar Navigation -->
+<aside class="w-20 lg:w-64 flex-shrink-0 border-r border-gray-200 dark:border-gray-800 bg-white/50 dark:bg-surface-dark/50 backdrop-blur-md flex flex-col justify-between transition-all duration-300 z-20">
+<div>
+<!-- Logo -->
+<div class="h-20 flex items-center justify-center lg:justify-start lg:px-6 border-b border-gray-200 dark:border-gray-800">
+<div class="w-10 h-10 bg-primary rounded-xl flex items-center justify-center shadow-lg shadow-primary/30">
+<span class="material-icons text-white">security</span>
+</div>
+<span class="hidden lg:block ml-3 font-bold text-xl tracking-tight">RiskGuard</span>
+</div>
+<!-- Nav Links -->
+<nav class="mt-6 px-4 space-y-2">
+<a class="flex items-center px-4 py-3 bg-primary text-white rounded-xl shadow-lg shadow-primary/20 group transition-all" href="#">
+<span class="material-icons">dashboard</span>
+<span class="hidden lg:block ml-3 font-medium">Overview</span>
+</a>
+<a class="flex items-center px-4 py-3 text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/5 hover:text-primary dark:hover:text-white rounded-xl transition-all group" href="#">
+<span class="material-icons group-hover:text-primary dark:group-hover:text-white transition-colors">pie_chart</span>
+<span class="hidden lg:block ml-3 font-medium">Portfolio</span>
+</a>
+<a class="flex items-center px-4 py-3 text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/5 hover:text-primary dark:hover:text-white rounded-xl transition-all group" href="#">
+<span class="material-icons group-hover:text-primary dark:group-hover:text-white transition-colors">analytics</span>
+<span class="hidden lg:block ml-3 font-medium">Predictive</span>
+</a>
+<a class="flex items-center px-4 py-3 text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/5 hover:text-primary dark:hover:text-white rounded-xl transition-all group" href="#">
+<span class="material-icons group-hover:text-primary dark:group-hover:text-white transition-colors">people</span>
+<span class="hidden lg:block ml-3 font-medium">Customers</span>
+</a>
+<a class="flex items-center px-4 py-3 text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/5 hover:text-primary dark:hover:text-white rounded-xl transition-all group" href="#">
+<span class="material-icons group-hover:text-primary dark:group-hover:text-white transition-colors">map</span>
+<span class="hidden lg:block ml-3 font-medium">Geospatial</span>
+</a>
+</nav>
+</div>
+<!-- Bottom Actions -->
+<div class="p-4 border-t border-gray-200 dark:border-gray-800">
+<a class="flex items-center px-4 py-3 text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/5 rounded-xl transition-all mb-2" href="#">
+<span class="material-icons">settings</span>
+<span class="hidden lg:block ml-3 font-medium">Settings</span>
+</a>
+<div class="flex items-center gap-3 mt-4 px-2">
+<img alt="Profile" class="w-10 h-10 rounded-full object-cover border-2 border-primary/50" data-alt="Portrait of a male executive in a suit" src="https://lh3.googleusercontent.com/aida-public/AB6AXuASdhKaDXdDWBtHTPsBqcxY_RqhiyZ2J9M3wIEDN_Oia1rsDn6nnUDx-oZjd55-sE5cG_jS3LyEog5uMKVvDgV5k-e_8LNUYEw0oa-lJZwR6oAqTWQxtuspfYErbr2fWww_O0P9Ap8AVceC5tb2v0izCIyUt-JmV41osL-s_DW7ydis9XGLYiM9hjf0nIp6WLs_w3KFBNzhdeRMLRjqXD5kj1HswTzGV9m_1Ho-0CnxvJLLyC6bJvaTKj2o6byB8HJRj8EZrnNckW-f"/>
+<div class="hidden lg:block">
+<p class="text-sm font-semibold">Alex Morgan</p>
+<p class="text-xs text-gray-500 dark:text-gray-400">Chief Risk Officer</p>
+</div>
+</div>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="flex-1 flex flex-col overflow-hidden relative">
+<!-- Background Gradient decorative -->
+<div class="absolute top-0 left-0 w-full h-96 bg-gradient-to-b from-primary/5 to-transparent pointer-events-none z-0"></div>
+<div class="absolute -top-40 -right-40 w-96 h-96 bg-primary/20 rounded-full blur-[100px] pointer-events-none z-0"></div>
+<!-- Header -->
+<header class="h-20 flex-shrink-0 flex items-center justify-between px-8 z-10">
+<div>
+<h1 class="text-2xl font-bold tracking-tight">Executive Risk Overview</h1>
+<p class="text-sm text-gray-500 dark:text-gray-400">Real-time predictive insights &amp; portfolio health</p>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative hidden md:block">
+<span class="absolute inset-y-0 left-3 flex items-center text-gray-500">
+<span class="material-icons text-[20px]">search</span>
+</span>
+<input class="pl-10 pr-4 py-2 bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 w-64 placeholder-gray-500" placeholder="Search accounts, regions..." type="text"/>
+</div>
+<button class="w-10 h-10 rounded-lg bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-700 flex items-center justify-center text-gray-500 hover:text-primary hover:border-primary transition-colors relative">
+<span class="material-icons">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>
+</button>
+<div class="flex items-center gap-2 bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-2 cursor-pointer">
+<span class="material-icons text-gray-500 text-sm">calendar_today</span>
+<span class="text-sm font-medium">Last 30 Days</span>
+<span class="material-icons text-gray-500 text-sm">expand_more</span>
+</div>
+</div>
+</header>
+<!-- Scrollable Content Area -->
+<div class="flex-1 overflow-y-auto px-8 pb-8 z-10">
+<!-- KPI Section -->
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-8 mt-4">
+<!-- KPI Card 1 -->
+<div class="glass-card p-6 rounded-2xl relative overflow-hidden group hover:bg-surface-dark/80 transition-all">
+<div class="flex justify-between items-start mb-4">
+<div>
+<p class="text-sm text-gray-400 font-medium uppercase tracking-wider mb-1">Total Customers</p>
+<h3 class="text-3xl font-bold">1.2M</h3>
+</div>
+<span class="px-2 py-1 bg-emerald-500/10 text-emerald-500 text-xs font-semibold rounded-md flex items-center">
+<span class="material-icons text-[14px] mr-1">trending_up</span> +4.2%
+                        </span>
+</div>
+<!-- Sparkline (CSS Gradient simulation) -->
+<div class="absolute bottom-0 left-0 right-0 h-12 opacity-20">
+<svg class="w-full h-full text-emerald-500 fill-current" preserveaspectratio="none" viewbox="0 0 100 25">
+<path d="M0 25 L0 15 L10 18 L20 12 L30 16 L40 10 L50 14 L60 8 L70 12 L80 5 L90 8 L100 2 L100 25 Z"></path>
+</svg>
+</div>
+</div>
+<!-- KPI Card 2 -->
+<div class="glass-card p-6 rounded-2xl relative overflow-hidden group hover:bg-surface-dark/80 transition-all">
+<div class="flex justify-between items-start mb-4">
+<div>
+<p class="text-sm text-gray-400 font-medium uppercase tracking-wider mb-1">High-Risk Count</p>
+<h3 class="text-3xl font-bold text-white">84,320</h3>
+</div>
+<span class="px-2 py-1 bg-red-500/10 text-red-500 text-xs font-semibold rounded-md flex items-center">
+<span class="material-icons text-[14px] mr-1">trending_up</span> +12.5%
+                        </span>
+</div>
+<div class="absolute bottom-0 left-0 right-0 h-12 opacity-20">
+<svg class="w-full h-full text-red-500 fill-current" preserveaspectratio="none" viewbox="0 0 100 25">
+<path d="M0 25 L0 20 L10 18 L20 15 L30 18 L40 12 L50 10 L60 14 L70 8 L80 10 L90 5 L100 8 L100 25 Z"></path>
+</svg>
+</div>
+</div>
+<!-- KPI Card 3 -->
+<div class="glass-card p-6 rounded-2xl relative overflow-hidden group hover:bg-surface-dark/80 transition-all border-l-4 border-primary/50">
+<div class="flex justify-between items-start mb-4">
+<div>
+<p class="text-sm text-primary font-medium uppercase tracking-wider mb-1">Predicted Defaults</p>
+<h3 class="text-3xl font-bold">$4.2M</h3>
+</div>
+<span class="px-2 py-1 bg-emerald-500/10 text-emerald-500 text-xs font-semibold rounded-md flex items-center">
+<span class="material-icons text-[14px] mr-1">trending_down</span> -2.1%
+                        </span>
+</div>
+<div class="absolute bottom-0 left-0 right-0 h-12 opacity-20">
+<svg class="w-full h-full text-primary fill-current" preserveaspectratio="none" viewbox="0 0 100 25">
+<path d="M0 25 L0 10 L10 12 L20 8 L30 10 L40 15 L50 12 L60 18 L70 14 L80 16 L90 12 L100 14 L100 25 Z"></path>
+</svg>
+</div>
+</div>
+<!-- KPI Card 4 -->
+<div class="glass-card p-6 rounded-2xl relative overflow-hidden group hover:bg-surface-dark/80 transition-all">
+<div class="flex justify-between items-start mb-4">
+<div>
+<p class="text-sm text-gray-400 font-medium uppercase tracking-wider mb-1">Projected Savings</p>
+<h3 class="text-3xl font-bold">$1.8M</h3>
+</div>
+<span class="px-2 py-1 bg-emerald-500/10 text-emerald-500 text-xs font-semibold rounded-md flex items-center">
+<span class="material-icons text-[14px] mr-1">trending_up</span> +8.4%
+                        </span>
+</div>
+<div class="absolute bottom-0 left-0 right-0 h-12 opacity-20">
+<svg class="w-full h-full text-emerald-500 fill-current" preserveaspectratio="none" viewbox="0 0 100 25">
+<path d="M0 25 L0 18 L10 15 L20 12 L30 14 L40 10 L50 8 L60 6 L70 8 L80 4 L90 2 L100 0 L100 25 Z"></path>
+</svg>
+</div>
+</div>
+</div>
+<!-- Charts Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+<!-- Risk Distribution Histogram -->
+<div class="glass-card rounded-2xl p-6 lg:col-span-1 flex flex-col">
+<div class="flex justify-between items-center mb-6">
+<h3 class="font-semibold text-lg">Risk Distribution</h3>
+<button class="text-gray-400 hover:text-white"><span class="material-icons">more_horiz</span></button>
+</div>
+<div class="flex-1 flex flex-col justify-end space-y-6">
+<!-- High Risk Bar -->
+<div class="space-y-2">
+<div class="flex justify-between text-sm">
+<span class="text-gray-400">High Risk (Ruby)</span>
+<span class="font-bold text-red-500">18%</span>
+</div>
+<div class="w-full bg-gray-700/30 rounded-full h-3">
+<div class="bg-red-500 h-3 rounded-full relative" style="width: 18%">
+<div class="absolute -right-1 -top-1 w-5 h-5 bg-red-500/30 rounded-full animate-ping"></div>
+</div>
+</div>
+</div>
+<!-- Medium Risk Bar -->
+<div class="space-y-2">
+<div class="flex justify-between text-sm">
+<span class="text-gray-400">Medium Risk (Amber)</span>
+<span class="font-bold text-amber-500">32%</span>
+</div>
+<div class="w-full bg-gray-700/30 rounded-full h-3">
+<div class="bg-amber-500 h-3 rounded-full" style="width: 32%"></div>
+</div>
+</div>
+<!-- Low Risk Bar -->
+<div class="space-y-2">
+<div class="flex justify-between text-sm">
+<span class="text-gray-400">Low Risk (Emerald)</span>
+<span class="font-bold text-emerald-500">50%</span>
+</div>
+<div class="w-full bg-gray-700/30 rounded-full h-3">
+<div class="bg-emerald-500 h-3 rounded-full" style="width: 50%"></div>
+</div>
+</div>
+</div>
+<div class="mt-8 pt-6 border-t border-gray-700/50 grid grid-cols-3 gap-2 text-center">
+<div>
+<p class="text-xs text-gray-500">Avg Score</p>
+<p class="font-bold text-white mt-1">724</p>
+</div>
+<div>
+<p class="text-xs text-gray-500">Drift</p>
+<p class="font-bold text-red-400 mt-1">-12pts</p>
+</div>
+<div>
+<p class="text-xs text-gray-500">Vol</p>
+<p class="font-bold text-white mt-1">High</p>
+</div>
+</div>
+</div>
+<!-- Geographic Heatmap -->
+<div class="glass-card rounded-2xl p-6 lg:col-span-2 flex flex-col relative overflow-hidden">
+<div class="flex justify-between items-center mb-4 z-10 relative">
+<h3 class="font-semibold text-lg">Regional Risk Density</h3>
+<div class="flex gap-2">
+<span class="flex items-center text-xs text-gray-400"><span class="w-2 h-2 rounded-full bg-red-500 mr-2"></span>High Exposure</span>
+<span class="flex items-center text-xs text-gray-400"><span class="w-2 h-2 rounded-full bg-primary mr-2"></span>Moderate</span>
+</div>
+</div>
+<!-- Map Background Image Placeholder -->
+<div class="flex-1 rounded-xl overflow-hidden relative min-h-[300px] bg-gray-800/50">
+<!-- Using a generic map placeholder since I cannot render actual interactive maps -->
+<img class="w-full h-full object-cover opacity-30 mix-blend-overlay absolute inset-0" data-alt="Dark abstract world map showing global connections" data-location="Global" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDxsoBzzB960Kpz-SbrVqCLwmApXjnTekCYQIYSj6unXko8f5ib9kUZ37ml-mzTQBQRCTDgk1aEdwL5wJLvPmAUWFH3n5Ap6-kJ7_28Bmbs-v1kcdxx4ZUfn6O9YIlvgNSPqp0ngGNO5aFfogsd7y53zD8zG32qIQRLVeE578FxdLFPRadLr3-QDyrpCA36ROPVfeLUO3Ba3No0Rzg0pb4Xkc78BCJWMHOglwHWcU3PIQBiseH6hcNgCAvYzt6dAEvrTkOlFy7PIjuM"/>
+<!-- Simulated Heatmap Dots -->
+<div class="absolute top-[30%] left-[25%] w-24 h-24 bg-red-500/20 rounded-full blur-xl animate-pulse"></div>
+<div class="absolute top-[35%] left-[28%] w-3 h-3 bg-red-500 rounded-full shadow-[0_0_15px_3px_rgba(239,68,68,0.6)]"></div>
+<div class="absolute top-[40%] right-[30%] w-32 h-32 bg-primary/20 rounded-full blur-xl"></div>
+<div class="absolute top-[42%] right-[32%] w-2 h-2 bg-primary rounded-full shadow-[0_0_15px_3px_rgba(19,91,236,0.6)]"></div>
+<div class="absolute bottom-[30%] left-[45%] w-16 h-16 bg-amber-500/20 rounded-full blur-xl"></div>
+<div class="absolute bottom-[32%] left-[46%] w-2 h-2 bg-amber-500 rounded-full shadow-[0_0_15px_3px_rgba(245,158,11,0.6)]"></div>
+<!-- Map Overlay UI -->
+<div class="absolute bottom-4 right-4 bg-surface-dark/90 backdrop-blur border border-gray-700/50 p-3 rounded-lg text-xs space-y-1 w-40">
+<div class="flex justify-between">
+<span class="text-gray-400">North America</span>
+<span class="text-red-400 font-bold">High</span>
+</div>
+<div class="w-full bg-gray-700 h-1 rounded-full"><div class="bg-red-500 w-3/4 h-1 rounded-full"></div></div>
+<div class="flex justify-between mt-2">
+<span class="text-gray-400">Europe</span>
+<span class="text-amber-400 font-bold">Med</span>
+</div>
+<div class="w-full bg-gray-700 h-1 rounded-full"><div class="bg-amber-500 w-1/2 h-1 rounded-full"></div></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Section: NPA Trend Line Graph -->
+<div class="glass-card rounded-2xl p-6 mb-6">
+<div class="flex flex-wrap justify-between items-center mb-6">
+<div>
+<h3 class="font-semibold text-lg">NPA Trend Forecast (Non-Performing Assets)</h3>
+<p class="text-sm text-gray-400">6-Month historical analysis + 3-month AI prediction</p>
+</div>
+<div class="flex items-center gap-4 mt-4 sm:mt-0">
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full bg-primary"></span>
+<span class="text-xs text-gray-300">Actual</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full bg-gray-500 border border-white/20 border-dashed"></span>
+<span class="text-xs text-gray-300">Predicted</span>
+</div>
+<select class="bg-surface-dark border border-gray-700 text-sm rounded-lg px-3 py-1 text-gray-300 focus:outline-none focus:border-primary">
+<option>All Products</option>
+<option>Loans</option>
+<option>Credit Cards</option>
+</select>
+</div>
+</div>
+<!-- Chart Container -->
+<div class="relative h-64 w-full">
+<!-- Grid Lines -->
+<div class="absolute inset-0 flex flex-col justify-between text-xs text-gray-600">
+<div class="border-b border-gray-800 w-full h-0 flex items-end pb-1"><span>$10M</span></div>
+<div class="border-b border-gray-800 w-full h-0 flex items-end pb-1"><span>$7.5M</span></div>
+<div class="border-b border-gray-800 w-full h-0 flex items-end pb-1"><span>$5.0M</span></div>
+<div class="border-b border-gray-800 w-full h-0 flex items-end pb-1"><span>$2.5M</span></div>
+<div class="border-b border-gray-800 w-full h-0 flex items-end pb-1"><span>$0</span></div>
+</div>
+<!-- Chart SVG -->
+<svg class="absolute inset-0 h-full w-full pt-6 pb-6 pl-8" preserveaspectratio="none" viewbox="0 0 100 100">
+<!-- Gradient Definition -->
+<defs>
+<lineargradient id="gradientPrimary" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#135bec" stop-opacity="0.5"></stop>
+<stop offset="100%" stop-color="#135bec" stop-opacity="0"></stop>
+</lineargradient>
+</defs>
+<!-- Area Fill -->
+<path d="M0 70 C 10 65, 20 60, 30 50 C 40 40, 50 55, 60 45 C 70 35, 80 40, 90 30 L 90 100 L 0 100 Z" fill="url(#gradientPrimary)"></path>
+<!-- Line -->
+<path class="drop-shadow-lg" d="M0 70 C 10 65, 20 60, 30 50 C 40 40, 50 55, 60 45 C 70 35, 80 40, 90 30" fill="none" stroke="#135bec" stroke-width="0.8"></path>
+<!-- Prediction Line (Dashed) -->
+<path d="M90 30 C 93 28, 96 25, 100 20" fill="none" stroke="#9ca3af" stroke-dasharray="2,1" stroke-width="0.8"></path>
+<!-- Data Points -->
+<circle class="hover:r-2 transition-all cursor-pointer" cx="30" cy="50" fill="#135bec" r="1.5"></circle>
+<circle class="hover:r-2 transition-all cursor-pointer" cx="60" cy="45" fill="#135bec" r="1.5"></circle>
+<circle class="hover:r-2 transition-all cursor-pointer shadow-lg animate-pulse" cx="90" cy="30" fill="#fff" r="1.5" stroke="#135bec" stroke-width="0.5"></circle>
+</svg>
+<!-- Tooltip Simulation -->
+<div class="absolute top-[20%] right-[10%] bg-surface-dark border border-gray-700 p-2 rounded shadow-xl text-xs z-20">
+<p class="text-gray-400 mb-1">Feb Forecast</p>
+<p class="font-bold text-white">$6.8M <span class="text-red-400 text-[10px] ml-1">▲ 2%</span></p>
+</div>
+</div>
+<!-- X Axis Labels -->
+<div class="flex justify-between pl-8 pr-0 pt-2 text-xs text-gray-500 font-medium">
+<span>Aug</span>
+<span>Sep</span>
+<span>Oct</span>
+<span>Nov</span>
+<span>Dec</span>
+<span>Jan</span>
+<span class="text-gray-300">Feb (Est)</span>
+</div>
+</div>
+<!-- Recent Alerts Table (Bonus for completeness) -->
+<div class="glass-card rounded-2xl overflow-hidden">
+<div class="p-6 border-b border-gray-700/50 flex justify-between items-center">
+<h3 class="font-semibold text-lg">Critical Risk Alerts</h3>
+<a class="text-sm text-primary hover:text-primary/80" href="#">View All</a>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left text-sm text-gray-400">
+<thead class="bg-gray-800/50 text-gray-200 uppercase text-xs font-semibold">
+<tr>
+<th class="px-6 py-4">Entity Name</th>
+<th class="px-6 py-4">Risk Type</th>
+<th class="px-6 py-4">Exposure</th>
+<th class="px-6 py-4">Date</th>
+<th class="px-6 py-4">Status</th>
+<th class="px-6 py-4">Action</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-gray-700/50">
+<tr class="hover:bg-white/5 transition-colors">
+<td class="px-6 py-4 text-white font-medium flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center text-xs">AC</div>
+                                    Apex Corp Ltd.
+                                </td>
+<td class="px-6 py-4"><span class="px-2 py-1 bg-red-500/10 text-red-500 rounded text-xs">Credit Default</span></td>
+<td class="px-6 py-4 text-white">$1.2M</td>
+<td class="px-6 py-4">Oct 24, 2023</td>
+<td class="px-6 py-4"><span class="text-amber-500 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Under Review</span></td>
+<td class="px-6 py-4"><button class="text-gray-300 hover:text-white hover:bg-white/10 p-1 rounded"><span class="material-icons text-sm">more_vert</span></button></td>
+</tr>
+<tr class="hover:bg-white/5 transition-colors">
+<td class="px-6 py-4 text-white font-medium flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center text-xs">GS</div>
+                                    Global Solutions
+                                </td>
+<td class="px-6 py-4"><span class="px-2 py-1 bg-amber-500/10 text-amber-500 rounded text-xs">Late Payment</span></td>
+<td class="px-6 py-4 text-white">$450K</td>
+<td class="px-6 py-4">Oct 23, 2023</td>
+<td class="px-6 py-4"><span class="text-emerald-500 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Resolved</span></td>
+<td class="px-6 py-4"><button class="text-gray-300 hover:text-white hover:bg-white/10 p-1 rounded"><span class="material-icons text-sm">more_vert</span></button></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</main>
+<script>
+        // Simple script to toggle active states if needed, though mostly visual
+        document.querySelectorAll('nav a').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                // In a real app, this would handle routing
+            });
+        });
+    </script>
+</body></html>
